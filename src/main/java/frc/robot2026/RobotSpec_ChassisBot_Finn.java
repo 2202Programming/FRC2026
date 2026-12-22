@@ -4,12 +4,12 @@ import static edu.wpi.first.units.Units.DegreesPerSecond;
 import static edu.wpi.first.units.Units.FeetPerSecond;
 import static frc.lib2202.Constants.MperFT;
 
+import com.ctre.phoenix6.hardware.TalonFX;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.commands.PathfindingCommand;
-import com.revrobotics.spark.SparkFlex;
 
-import edu.wpi.first.wpilibj.PowerDistribution;
-import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
+//import edu.wpi.first.wpilibj.PowerDistribution;
+//import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -35,18 +35,19 @@ import frc.lib2202.util.PIDFController;
 import frc.robot2026.Constants.CAN;
 
 import frc.robot2026.subsystems.VisionPoseEstimator;
-import frc.robot2026.testBindings.DpltestBinding;
+
 
 public class RobotSpec_ChassisBot_Finn implements IRobotSpec { 
   // $env:serialnum = "03415A8E"
 
   final SubsystemConfig ssconfig = new SubsystemConfig("ChassisBot_FINN", "03415A8E")
-      // deferred construction via Supplier<Object> lambda
-      .add(PowerDistribution.class, "PDP", () -> {
-        var pdp = new PowerDistribution(CAN.PDP, ModuleType.kRev);
-        pdp.clearStickyFaults();
-        return pdp;
-      })
+    // PDP on Finn has bad logic board no CAN functions will work - 12/22/2026  
+    // deferred construction via Supplier<Object> lambda
+     // .add(PowerDistribution.class, "PDP", () -> {
+     //   var pdp = new PowerDistribution(CAN.PDP, ModuleType.kRev);
+     //   pdp.clearStickyFaults();
+     //   return pdp;
+     // })
       .add(HID_Subsystem.class, "DC", () -> {
         return new HID_Subsystem(0.3, 0.9, 0.05);
       })
@@ -54,7 +55,7 @@ public class RobotSpec_ChassisBot_Finn implements IRobotSpec {
         return new Sensors(CAN.PIGEON_IMU_CAN);
       })
       .add(SwerveDrivetrain.class, "drivetrain", () -> {
-        return new SwerveDrivetrain(SparkFlex.class);
+        return new SwerveDrivetrain(TalonFX.class);
       })
       .add(OdometryInterface.class, "odometry", () -> {
         var obj = new Odometry();
@@ -63,7 +64,6 @@ public class RobotSpec_ChassisBot_Finn implements IRobotSpec {
       })
 
      ;
-
 
 
   // Robot Speed Limits
@@ -113,22 +113,22 @@ public class RobotSpec_ChassisBot_Finn implements IRobotSpec {
 
   @Override
   public ModuleConfig[] getModuleConfigs() {
-    // TODO - correct offsets for FINN - maybe grab from 2025
+    // adjusted for Kraken 
     ModuleConfig[] modules = new ModuleConfig[4];
     modules[CornerID.FrontLeft.getIdx()] = new ModuleConfig(CornerID.FrontLeft,
-        CAN.FL_CANCoder, CAN.FL_Drive, CAN.FL_Angle, -1.6267)
+        CAN.FL_CANCoder, CAN.FL_Drive, CAN.FL_Angle, 72.026)
         .setInversions(false, true, false);
 
     modules[CornerID.FrontRight.getIdx()] = new ModuleConfig(CornerID.FrontRight,
-        CAN.FR_CANCoder, CAN.FR_Drive, CAN.FR_Angle, -113.37434375)
+        CAN.FR_CANCoder, CAN.FR_Drive, CAN.FR_Angle, 58.803)
         .setInversions(true, true, false);
 
     modules[CornerID.BackLeft.getIdx()] = new ModuleConfig(CornerID.BackLeft,
-        CAN.BL_CANCoder, CAN.BL_Drive, CAN.BL_Angle, 127.7939)
+        CAN.BL_CANCoder, CAN.BL_Drive, CAN.BL_Angle, -151.962)
         .setInversions(false, true, false);
 
     modules[CornerID.BackRight.getIdx()] = new ModuleConfig(CornerID.BackRight,
-        CAN.BR_CANCoder, CAN.BR_Drive, CAN.BR_Angle, -160.1371)
+        CAN.BR_CANCoder, CAN.BR_Drive, CAN.BR_Angle, 16.435)
         .setInversions(true, true, false);
 
     return modules;
@@ -144,6 +144,7 @@ public class RobotSpec_ChassisBot_Finn implements IRobotSpec {
     DriveTrainInterface sdt = RobotContainer.getSubsystemOrNull("drivetrain");
     HID_Subsystem dc = RobotContainer.getSubsystem("DC");
     
+    @SuppressWarnings("unused")
     CommandXboxController operator = (CommandXboxController)dc.Operator();
 
     // Initialize PathPlanner, if we have needed Subsystems
